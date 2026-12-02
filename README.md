@@ -70,3 +70,12 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 
 # my-webvms
+
+## Visitor QR email
+
+`POST /api/visitors` with `"sendQrEmail": true` requires a valid `email`, saves the visitor, then emails a locally generated QR PNG (via `qrcode` + SMTP/`nodemailer`) containing all submitted text details and the assigned `visitorId` (no image). The QR exposes personal data to anyone who reads the email. Without the flag the endpoint behaves as before.
+
+Response with the flag: `201 { success, saved: true, visitor, emailSent, emailError?: { code, message } }`. A save succeeds even if email fails.
+Retry without creating a duplicate: `POST /api/visitors/:id/send-qr` (authenticated, only the owner's records): `200` on success; on failure `422` (`QR_CAPACITY_EXCEEDED`), `503` (`SMTP_NOT_CONFIGURED`) or `502` (other SMTP errors) with `saved: true, emailSent: false`.
+
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (see `.env.example`) in the deployment environment. Tests: `npx react-scripts test --watchAll=false src/visitorQr.test.js`.
