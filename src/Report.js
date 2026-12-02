@@ -13,6 +13,8 @@ function Report({ onBackToDashboard, onRequireLogin }) {
   const [endDate, setEndDate] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
 
   const [visitors, setVisitors] = useState([]);
@@ -63,6 +65,7 @@ function Report({ onBackToDashboard, onRequireLogin }) {
       return;
     }
     setError('');
+    setCurrentPage(1);
     fetchVisitors();
   };
 
@@ -72,6 +75,7 @@ function Report({ onBackToDashboard, onRequireLogin }) {
     setSearchQuery('');
     setSelectedMonth('');
     setError('');
+    setCurrentPage(1);
     // Fetch all visitors after clearing filters
     fetchVisitors();
   };
@@ -114,6 +118,22 @@ function Report({ onBackToDashboard, onRequireLogin }) {
       return key === selectedMonth;
     });
   }, [visitors, selectedMonth]);
+
+  useEffect(() => {
+    const totalPages = Math.max(1, Math.ceil(displayedVisitors.length / itemsPerPage));
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, displayedVisitors.length]);
+
+  const totalPages = Math.max(1, Math.ceil(displayedVisitors.length / itemsPerPage));
+  const paginatedVisitors = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return displayedVisitors.slice(startIndex, startIndex + itemsPerPage);
+  }, [displayedVisitors, currentPage]);
+
+  const paginationStart = displayedVisitors.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const paginationEnd = Math.min(currentPage * itemsPerPage, displayedVisitors.length);
 
   const handlePrintReport = async () => {
     await fetchVisitors();
@@ -208,7 +228,9 @@ function Report({ onBackToDashboard, onRequireLogin }) {
           </div>
 
           <div className="results-count">
-            {loading ? 'Loading...' : `Showing ${displayedVisitors.length} records`}
+            {loading
+              ? 'Loading...'
+              : `Showing ${paginationStart}-${paginationEnd} of ${displayedVisitors.length} records`}
             {error && <span style={{ color: 'red', marginLeft: 10 }}>{error}</span>}
           </div>
 
@@ -241,8 +263,8 @@ function Report({ onBackToDashboard, onRequireLogin }) {
               </tr>
             </thead>
             <tbody>
-              {displayedVisitors.length > 0 ? (
-                displayedVisitors.map((visitor, index) => (
+              {paginatedVisitors.length > 0 ? (
+                paginatedVisitors.map((visitor, index) => (
                   <tr key={index}>
                     <td className="emirates-id-cell">{visitor.emiratesId}</td>
                     <td className="name-en-cell">{visitor.fullNameEnglish || visitor.fullName || '-'}</td>
@@ -274,9 +296,29 @@ function Report({ onBackToDashboard, onRequireLogin }) {
             </tbody>
           </table>
         </div>
+
+        <div className="pagination-bar">
+          <button
+            className="pagination-btn"
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            disabled={currentPage === 1 || displayedVisitors.length === 0}
+          >
+            Previous
+          </button>
+          <span className="pagination-status">
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            className="pagination-btn"
+            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+            disabled={currentPage === totalPages || displayedVisitors.length === 0}
+          >
+            Next
+          </button>
+        </div>
       </div>
 
-      <div className="report-actions">
+      <div className="report-actions report-bottom-actions">
         <button className="action-btn export-btn">
           📥 Export to CSV
         </button>

@@ -51,45 +51,12 @@ function QRCodeGenerator({ onBackToDashboard }) {
         </div>
       </div>
 
-      <div className="report-content">
-        <div className="filters-section" style={{ maxWidth: 600, textAlign: 'center' }}>
-          <p style={{ marginBottom: 20 }}>Share this QR code with users so they can register complaints directly.</p>
-
-          {/* QR Code Image */}
-          <div style={{ padding: '20px', background: '#f9fafb', borderRadius: '8px', marginBottom: 20 }}>
-            <img
-              src={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(qrUrl)}`}
-              alt="QR Code"
-              style={{ maxWidth: '100%', borderRadius: '8px' }}
-            />
-          </div>
-
-          {/* URL Display */}
-          <div style={{
-            background: '#f3f4f6',
-            padding: '12px',
-            borderRadius: '8px',
-            wordBreak: 'break-all',
-            color: '#374151',
-            fontSize: '12px',
-            marginBottom: 20
-          }}>
-            {qrUrl}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="report-actions" style={{ justifyContent: 'center', gap: 10 }}>
-            <button className="search-btn" onClick={downloadQR}>
-              📥 Download QR Code
-            </button>
-            <button className="search-btn" onClick={copyURL} style={{ background: '#6b7280' }}>
-              📋 Copy URL
-            </button>
-          </div>
-
-          {/* Instructions */}
-          <div style={{ marginTop: 24, textAlign: 'left', background: '#f3f4f6', padding: 16, borderRadius: 8 }}>
-            <h4>How to use:</h4>
+      <div className="report-content qr-page-content">
+        <div className="qr-page-layout">
+          <section className="qr-instructions" aria-labelledby="qr-instructions-title">
+            <span className="qr-section-label">GETTING STARTED</span>
+            <h2 id="qr-instructions-title">How to use</h2>
+            <p>Make it easy for visitors to register and track their complaints.</p>
             <ol>
               <li>Download or take a screenshot of the QR code</li>
               <li>Display it at reception, waiting areas, or via email</li>
@@ -98,7 +65,28 @@ function QRCodeGenerator({ onBackToDashboard }) {
               <li>After submission, they receive a complaint ticket number</li>
               <li>They can track their complaint using the ticket number</li>
             </ol>
-          </div>
+          </section>
+
+          <section className="qr-scan-panel" aria-labelledby="qr-scan-title">
+            <span className="qr-section-label">COMPLAINT REGISTRATION</span>
+            <h2 id="qr-scan-title">Scan to get started</h2>
+            <p>Share this QR code with users so they can register complaints directly.</p>
+            <div className="qr-image-frame">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(qrUrl)}`}
+                alt="Complaint registration QR code"
+              />
+            </div>
+            <div className="qr-url">{qrUrl}</div>
+            <div className="qr-actions">
+              <button type="button" className="search-btn" onClick={downloadQR}>
+                📥 Download QR Code
+              </button>
+              <button type="button" className="search-btn" onClick={copyURL}>
+                📋 Copy URL
+              </button>
+            </div>
+          </section>
         </div>
       </div>
     </div>
